@@ -1,6 +1,8 @@
 package com.cooksys.social_media.entities;
 
 import java.sql.Timestamp;
+import java.util.HashSet;
+import java.util.Set;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -47,10 +49,28 @@ public class User {
 
     // relationships: tweets, followers, following, likes, mentions
     // One user has many tweets
-    // One user has many followers
+
+
+
     // One user follows many users
-    // one user likes many tweets
-    // one user has many mentions
+    // example use: user1.getFollowing() -> gives set of users who this user follows
+    @ManyToMany
+    @JoinTable(
+            name = "followers_following",
+            joinColumns = @JoinColumn(name = "follower_id"),
+            inverseJoinColumns = @JoinColumn(name = "following_id")
+    )
+    // It doesn't make sense for a user to follow the same user multiple times so a set makes sense here
+    // **When modifying followers/following for a user, do it on this side of the relationship!**
+    private Set<User> following = new HashSet<>();
+
+    // One user has many followers
+    // example use: user1.getFollowers() -> gives set of users that follow this user
+    // TODO: Enforce read only on this side of the relationship, perhaps via lombok or some custom method
+    @ManyToMany(mappedBy = "following")
+    private Set<User> followers = new HashSet<>();
+
+
 
 
 }
