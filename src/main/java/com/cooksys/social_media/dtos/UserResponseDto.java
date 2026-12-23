@@ -9,6 +9,6 @@ import java.sql.Timestamp;
 @NoArgsConstructor
 public class UserResponseDto {
     private String username;
-    private ProfileDto profileDto;
+    private ProfileDto profile;
     private Timestamp joined;
 }
