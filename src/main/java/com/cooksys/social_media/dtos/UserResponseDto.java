@@ -3,9 +3,12 @@ package com.cooksys.social_media.dtos;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.sql.Timestamp;
+
 @Data
 @NoArgsConstructor
 public class UserResponseDto {
-    private CredentialsDto credentials;
+    private String username;
     private ProfileDto profileDto;
+    private Timestamp joined;
 }
