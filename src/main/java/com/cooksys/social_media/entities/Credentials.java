@@ -11,7 +11,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Credentials {
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String username;
     @Column(nullable = false)
     private String password;
