@@ -1,16 +1,16 @@
 package com.cooksys.social_media.entities;
 
-import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @Entity
 @NoArgsConstructor
@@ -59,11 +59,7 @@ public class User {
     // Many users follow many other users
     // example use: user1.getFollowing() -> gives set of users who this user follows
     @ManyToMany
-    @JoinTable(
-            name = "followers_following",
-            joinColumns = @JoinColumn(name = "follower_id"),
-            inverseJoinColumns = @JoinColumn(name = "following_id")
-    )
+    @JoinTable(name = "followers_following", joinColumns = @JoinColumn(name = "follower_id"), inverseJoinColumns = @JoinColumn(name = "following_id"))
     // It doesn't make sense for a user to follow the same user multiple times so a set makes sense here
     // **When modifying followers/following for a user, do it on this side of the relationship!**
     private Set<User> following = new HashSet<>();
@@ -76,17 +72,12 @@ public class User {
 
     // many users can like many tweets
     @ManyToMany
-    @JoinTable(
-            name = "user_likes",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "tweet_id")
-    )
+    @JoinTable(name = "user_likes", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "tweet_id"))
     private Set<Tweet> likedTweets = new HashSet<>();
 
     // many users can be mentioned by many tweets
     @ManyToMany(mappedBy = "userMentions")
     // the field on the other side in Tweet should be called userMentions
     private Set<Tweet> tweetMentions = new HashSet<>();
-
 
 }
