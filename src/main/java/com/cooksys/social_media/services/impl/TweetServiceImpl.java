@@ -1,0 +1,89 @@
+package com.cooksys.social_media.services.impl;
+
+import org.springframework.stereotype.Service;
+
+import com.cooksys.social_media.dtos.CredentialsDto;
+import com.cooksys.social_media.dtos.TweetResponseDto;
+import com.cooksys.social_media.dtos.TweetRequestDto;
+import com.cooksys.social_media.dtos.HashtagDto;
+import com.cooksys.social_media.dtos.UserResponseDto;
+import com.cooksys.social_media.dtos.ContextDto;
+
+
+import com.cooksys.social_media.services.TweetService;
+
+import lombok.RequiredArgsConstructor;
+
+import java.util.List;
+
+
+@Service
+@RequiredArgsConstructor
+public class TweetServiceImpl implements TweetService {
+
+
+    @Override
+    public List<TweetResponseDto> getTweets(){
+        return null;
+    }
+
+    @Override
+    public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto){
+        return null;
+    }
+
+    @Override
+    public TweetResponseDto getTweetById(Long id){
+        return null;
+    }
+
+    @Override
+    public TweetResponseDto deleteTweetById(Long id, CredentialsDto credentials){
+        return null;
+    }
+
+    @Override
+    public void likeTweet(Long id, CredentialsDto credentials){
+        return;
+    }
+
+    @Override
+    public TweetResponseDto replyTweet(Long id, TweetRequestDto tweetRequestDto){
+        return null;
+    }
+
+    @Override
+    public TweetResponseDto repostTweet(Long id, CredentialsDto credentials){
+        return null;
+    }
+
+    @Override
+    public List<HashtagDto> getTweetTags(Long id){
+        return null;
+    }
+
+    @Override
+    public List<UserResponseDto> getTweetLikes(Long id){
+        return null;
+    }
+
+    @Override
+    public ContextDto getTweetContext(Long id){
+        return null;
+    }
+
+    @Override
+    public List<TweetResponseDto> getTweetReplies(Long id){
+        return null;
+    }
+
+    @Override
+    public List<TweetResponseDto> getTweetReposts(Long id){
+        return null;
+    }
+
+    @Override
+    public List<UserResponseDto> getTweetMentions(Long id){
+        return null;
+    }
+}
