@@ -21,12 +21,12 @@ public class ValidateServiceImpl implements ValidateService {
 
     @Override
     public Boolean usernameExists(String username){
-        return null;
+        return userRepository.findByCredentialsUsernameAndDeletedFalse(username) != null;
     }
 
     @Override
     public Boolean usernameAvailable(String username){
-        return null;
+        return userRepository.findByCredentialsUsername(username) == null;
     }
     
 }
