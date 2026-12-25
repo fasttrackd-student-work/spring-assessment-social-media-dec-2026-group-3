@@ -24,8 +24,7 @@ public class UserController {
 
     @GetMapping
     public List<UserResponseDto> getUsers() {
-        // TODO:
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        return userService.getAllUsers();
     }
 
     @PostMapping
