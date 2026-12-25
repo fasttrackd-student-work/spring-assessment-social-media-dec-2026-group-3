@@ -16,7 +16,7 @@ public class ValidateServiceImpl implements ValidateService {
 
     @Override
     public Boolean hashtagExists(String label){
-        return null;
+        return hashtagRepository.existsByLabelIgnoreCase(label);
     }
 
     @Override
