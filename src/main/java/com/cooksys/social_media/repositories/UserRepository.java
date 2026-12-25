@@ -11,5 +11,6 @@ import org.springframework.stereotype.Repository;
 public interface UserRepository extends JpaRepository<User, Long> {
     public List<User> findAllByDeletedFalse();
     public User findByCredentialsUsernameAndDeletedFalse(String username);
+    public User findByCredentialsUsername(String username);
 }
 
