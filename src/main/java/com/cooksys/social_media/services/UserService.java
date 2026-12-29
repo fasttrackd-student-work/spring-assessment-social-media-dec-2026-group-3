@@ -1,12 +1,15 @@
 package com.cooksys.social_media.services;
 
+import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
 
 import java.util.List;
 
 public interface UserService {
-    UserResponseDto postUser(UserRequestDto userReqDto);
+    public UserResponseDto postUser(UserRequestDto userReqDto);
+
+    public UserResponseDto deleteUser(String username, CredentialsDto credDto);
 
     public List<UserResponseDto> getAllUsers();
 
