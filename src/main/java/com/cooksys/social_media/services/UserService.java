@@ -17,6 +17,10 @@ public interface UserService {
 
     public void unfollowUser(String username, CredentialsDto credDto);
 
+    public List<UserResponseDto> getFollowers(String username);
+
+    public List<UserResponseDto> getFollowing(String username);
+
     public List<UserResponseDto> getAllUsers();
 
     public UserResponseDto getUserByUsername(String username);
