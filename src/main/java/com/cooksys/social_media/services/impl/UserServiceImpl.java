@@ -156,6 +156,80 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void followUser(String username, CredentialsDto credDto) {
+        /*
+        Does: The user in the body follows {username} (body: CredentialsDto)
+        Returns: nothing (any 2xx)
+        Error when: no such active user to follow; credentials missing or don't match; already following
+         */
+
+        // check that the user exists to follow
+        User userToFollow = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
+
+        if (userToFollow != null) {
+            // check that you don't follow them already and
+            User user = userRepository.findByCredentialsUsernameAndDeletedFalse(credDto.getUsername());
+
+            if (credDto.getPassword() != null &&
+                    user != null &&
+                    credDto.getPassword().equals(user.getCredentials().getPassword())) {
+                // user already following
+                if (user.getFollowing().contains(userToFollow)) {
+                    throw new BadRequestException("User already follows other user.");
+                } else {
+                    // follow the other user
+                    user.getFollowing().add(userToFollow);
+                    userRepository.saveAndFlush(user);
+                }
+
+            } else {
+                // user with those credentials cound not be found
+                throw new NotAuthorizedException("Problem resolving user doing the following");
+            }
+
+        }
+        // that user does not exist or has been deleted
+        else {
+            throw new NotFoundException("User that you requested to follow does not exist or has been deleted.");
+        }
+
+    }
+
+    // This one is just the inverse of the other one
+    @Override
+    public void unfollowUser(String username, CredentialsDto credDto) {
+        User userToUnfollow = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
+
+        if (userToUnfollow != null) {
+            // check that you don't follow them already and
+            User user = userRepository.findByCredentialsUsernameAndDeletedFalse(credDto.getUsername());
+
+            if (credDto.getPassword() != null &&
+                    user != null &&
+                    credDto.getPassword().equals(user.getCredentials().getPassword())) {
+                // user already following
+                if (!user.getFollowing().contains(userToUnfollow)) {
+                    throw new BadRequestException("User does not already follow other user.");
+                } else {
+                    // follow the other user
+                    user.getFollowing().remove(userToUnfollow);
+                    userRepository.saveAndFlush(user);
+                }
+
+            } else {
+                // user with those credentials cound not be found
+                throw new NotAuthorizedException("Problem resolving user doing the unfollowing");
+            }
+
+        }
+        // that user does not exist or has been deleted
+        else {
+            throw new NotFoundException("User that you requested to follow does not exist or has been deleted.");
+        }
+
+    }
+
+    @Override
     public List<UserResponseDto> getAllUsers() {
         return userMapper.entitiesToDtos(userRepository.findAllByDeletedFalse());
     }

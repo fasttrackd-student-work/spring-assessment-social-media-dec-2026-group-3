@@ -49,14 +49,12 @@ public class UserController {
 
     @PostMapping("/@{username}/follow")
     public void followUser(@PathVariable String username, @RequestBody CredentialsDto credDto) {
-        // TODO:
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        userService.followUser(username, credDto);
     }
 
     @PostMapping("/@{username}/unfollow")
     public void unfollowUser(@PathVariable String username, @RequestBody CredentialsDto credDto) {
-        // TODO:
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        userService.unfollowUser(username, credDto);
     }
 
     @GetMapping("/@{username}/feed")

@@ -13,6 +13,10 @@ public interface UserService {
 
     public UserResponseDto patchUser(String username, UserRequestDto userReqDto);
 
+    public void followUser(String username, CredentialsDto credDto);
+
+    public void unfollowUser(String username, CredentialsDto credDto);
+
     public List<UserResponseDto> getAllUsers();
 
     public UserResponseDto getUserByUsername(String username);
