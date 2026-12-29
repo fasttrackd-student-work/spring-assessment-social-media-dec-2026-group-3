@@ -18,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
-import com.cooksys.social_media.repositories.TweetRepository;
+import com.cooksys.social_media.repositories.*;
 import com.cooksys.social_media.mappers.*;
 
 
@@ -27,6 +27,7 @@ import com.cooksys.social_media.mappers.*;
 public class TweetServiceImpl implements TweetService {
 
     private final TweetRepository tweetRepository;
+    private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final HashtagMapper hashtagMapper;
 
@@ -78,7 +79,11 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<UserResponseDto> getTweetLikes(Long id){
-        return null;
+        Tweet tweet = tweetRepository.findByIdDeletedFalse(id);
+        if(tweet == null){
+            throw new NotFoundException("No Such Active Tweet");
+        }
+        return userMapper.entitiesToDtos(userRepository.findByLikedTweetsIdAndDeletedFalse(id));
     }
 
     @Override
