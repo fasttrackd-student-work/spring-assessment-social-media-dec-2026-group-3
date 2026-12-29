@@ -45,8 +45,7 @@ public class UserController {
 
     @DeleteMapping("/@{username}")
     public UserResponseDto deleteUser(@PathVariable String username, @RequestBody CredentialsDto credDto) {
-        // TODO:
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        return userService.deleteUser(username, credDto);
     }
 
     @PostMapping("/@{username}/follow")

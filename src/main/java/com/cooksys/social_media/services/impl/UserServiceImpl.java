@@ -1,5 +1,6 @@
 package com.cooksys.social_media.services.impl;
 
+import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.entities.User;
@@ -9,6 +10,7 @@ import com.cooksys.social_media.exceptions.NotFoundException;
 import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
+import com.cooksys.social_media.services.ValidateService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +22,7 @@ import java.util.Optional;
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final ValidateService validateService;
 
     @Override
     public UserResponseDto postUser(UserRequestDto userReqDto) {
@@ -73,6 +76,34 @@ public class UserServiceImpl implements UserService {
             return userMapper.entityToDto(userRepository.saveAndFlush(newUser));
         }
 
+    }
+
+    @Override
+    public UserResponseDto deleteUser(String username, CredentialsDto credDto) {
+        // validate that the userName exists in the database
+        if (!validateService.usernameExists(username)) {
+            // throw if it doesnt
+            throw new NotFoundException("Supplied username does not exist.");
+        } else {
+            Optional<User> potentialUser = userRepository.findByCredentialsUsername(username);
+            if (potentialUser.isPresent()) {
+                User user = potentialUser.get();
+
+                String queriedUsername = user.getCredentials().getUsername();
+                String queriedPass = user.getCredentials().getPassword();
+
+                // make sure that username/pass is the same as what was given in cred
+                if (queriedUsername.equals(credDto.getUsername()) && queriedPass.equals(credDto.getPassword())) {
+                    user.setDeleted(true);
+                    return userMapper.entityToDto(userRepository.saveAndFlush(user));
+                } else {
+                    throw new NotAuthorizedException("Supplied credentials don't match credentials derived from username.");
+                }
+
+            } else {
+                throw new NotFoundException("Supplied username does not exist.");
+            }
+        }
     }
 
     @Override
