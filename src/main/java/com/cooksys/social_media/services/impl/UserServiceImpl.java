@@ -229,6 +229,14 @@ public class UserServiceImpl implements UserService {
 
     }
 
+    public List<UserResponseDto> getFollowers(String username) {
+
+    }
+
+    public List<UserResponseDto> getFollowing(String username) {
+
+    }
+
     @Override
     public List<UserResponseDto> getAllUsers() {
         return userMapper.entitiesToDtos(userRepository.findAllByDeletedFalse());
