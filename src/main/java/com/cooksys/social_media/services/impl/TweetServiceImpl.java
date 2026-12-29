@@ -36,6 +36,7 @@ public class TweetServiceImpl implements TweetService {
     private final UserMapper userMapper;
     private final TweetMapper tweetMapper;
     private final HashtagMapper hashtagMapper;
+    private final TweetMapper tweetMapper;
 
 
     @Override
@@ -163,7 +164,7 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<HashtagDto> getTweetTags(Long id){
-        Tweet tweet = tweetRepository.findByIdDeletedFalse(id);
+        Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id);
         if(tweet == null){
             throw new NotFoundException("No Such Active Tweet");
         }
@@ -205,7 +206,7 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<UserResponseDto> getTweetMentions(Long id){
-        Tweet tweet = tweetRepository.findByIdDeletedFalse(id);
+        Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id);
         if(tweet == null){
             throw new NotFoundException("No Such Active Tweet");
         }
