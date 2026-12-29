@@ -3,7 +3,6 @@ package com.cooksys.social_media.services.impl;
 import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
-import com.cooksys.social_media.entities.Profile;
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.exceptions.NotAuthorizedException;
@@ -119,7 +118,7 @@ public class UserServiceImpl implements UserService {
         // try to find user
         Optional<User> potentialUser = userRepository.findByCredentialsUsername(username);
 
-        if (potentialUser.isPresent()){
+        if (potentialUser.isPresent()) {
             User user = potentialUser.get();
 
             // determine if active, profiles and credentials exist, and match username in call
@@ -132,16 +131,16 @@ public class UserServiceImpl implements UserService {
             ) {
                 // update only the fields that are changed
                 // I don't think email can be "", correct me if wrong
-                if(userReqDto.getProfile().getEmail() != null && !userReqDto.getProfile().getEmail().isBlank()) {
+                if (userReqDto.getProfile().getEmail() != null && !userReqDto.getProfile().getEmail().isBlank()) {
                     user.getProfile().setEmail(userReqDto.getProfile().getEmail());
                 }
-                if(userReqDto.getProfile().getFirstName() != null) {
+                if (userReqDto.getProfile().getFirstName() != null) {
                     user.getProfile().setFirstName(userReqDto.getProfile().getFirstName());
                 }
-                if(userReqDto.getProfile().getLastName() != null) {
+                if (userReqDto.getProfile().getLastName() != null) {
                     user.getProfile().setLastName(userReqDto.getProfile().getLastName());
                 }
-                if(userReqDto.getProfile().getPhone() != null) {
+                if (userReqDto.getProfile().getPhone() != null) {
                     user.getProfile().setPhone(userReqDto.getProfile().getPhone());
                 }
 
