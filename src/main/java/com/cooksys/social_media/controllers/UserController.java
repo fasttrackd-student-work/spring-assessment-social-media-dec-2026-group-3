@@ -35,8 +35,7 @@ public class UserController {
 
     @GetMapping("/@{username}")
     public UserResponseDto getUser(@PathVariable String username) {
-        // TODO:
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        return userService.getUserByUsername(username);
     }
 
     @PatchMapping("/@{username}")

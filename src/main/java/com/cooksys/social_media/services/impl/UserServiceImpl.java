@@ -1,6 +1,8 @@
 package com.cooksys.social_media.services.impl;
 
 import com.cooksys.social_media.dtos.UserResponseDto;
+import com.cooksys.social_media.entities.User;
+import com.cooksys.social_media.exceptions.NotFoundException;
 import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
@@ -18,5 +20,13 @@ public class UserServiceImpl implements UserService {
     @Override
     public List<UserResponseDto> getAllUsers() {
         return userMapper.entitiesToDtos(userRepository.findAllByDeletedFalse());
+    }
+    @Override
+    public UserResponseDto getUserByUsername(String username) {
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
+        if (user == null) {
+            throw new NotFoundException("User not found");
+        }
+        return userMapper.entityToDto(user);
     }
 }

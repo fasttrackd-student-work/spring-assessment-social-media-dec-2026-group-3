@@ -6,4 +6,5 @@ import com.cooksys.social_media.dtos.UserResponseDto;
 
 public interface UserService {
     public List<UserResponseDto> getAllUsers();
+    public UserResponseDto getUserByUsername(String username);
 }
