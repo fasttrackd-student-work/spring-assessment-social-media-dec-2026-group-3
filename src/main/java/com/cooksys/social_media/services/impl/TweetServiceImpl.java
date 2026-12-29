@@ -8,6 +8,8 @@ import com.cooksys.social_media.dtos.TweetRequestDto;
 import com.cooksys.social_media.dtos.HashtagDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.dtos.ContextDto;
+import com.cooksys.social_media.entities.*;
+import com.cooksys.social_media.exceptions.*;
 
 
 import com.cooksys.social_media.services.TweetService;
@@ -18,14 +20,16 @@ import java.util.List;
 
 import com.cooksys.social_media.repositories.TweetRepository;
 import com.cooksys.social_media.mappers.TweetMapper;
+import com.cooksys.social_media.mappers.UserMapper;
 
 
 @Service
 @RequiredArgsConstructor
 public class TweetServiceImpl implements TweetService {
 
-    final private TweetRepository tweetRepository;
-    final private TweetMapper tweetMapper;
+    private final TweetRepository tweetRepository;
+    private final UserMapper userMapper;
+    private final TweetMapper tweetMapper;
 
     @Override
     public List<TweetResponseDto> getTweets(){
@@ -89,6 +93,10 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<UserResponseDto> getTweetMentions(Long id){
-        return null;
+        Tweet tweet = tweetRepository.findByIdDeletedFalse(id);
+        if(tweet == null){
+            throw new NotFoundException("No Such Active Tweet");
+        }
+        return userMapper.entitiesToDtos(tweet.getUserMentions());
     }
 }
