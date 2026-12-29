@@ -173,7 +173,7 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<UserResponseDto> getTweetLikes(Long id){
-        Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id);
+        Tweet tweet = tweetRepository.findByIdDeletedFalse(id);
         if(tweet == null){
             throw new NotFoundException("No Such Active Tweet");
         }
