@@ -7,5 +7,5 @@ import com.cooksys.social_media.entities.Tweet;
 
 @Repository
 public interface TweetRepository extends JpaRepository<Tweet, Long> {
-    //No queries yet
+    public Tweet findByIdDeletedFalse(long id);
 }
