@@ -10,4 +10,5 @@ import com.cooksys.social_media.entities.Tweet;
 @Repository
 public interface TweetRepository extends JpaRepository<Tweet, Long> {
     List<Tweet> findAllByDeletedFalseOrderByPostedDesc();
+    List<Tweet> findAllByInReplyToAndDeletedFalseOrderByPostedDesc(Tweet parent);
 }
