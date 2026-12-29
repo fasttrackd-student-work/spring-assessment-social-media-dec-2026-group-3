@@ -30,6 +30,7 @@ public class TweetServiceImpl implements TweetService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final HashtagMapper hashtagMapper;
+    private final TweetMapper tweetMapper;
 
 
     @Override
@@ -49,7 +50,25 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public TweetResponseDto deleteTweetById(Long id, CredentialsDto credentials){
-        return null;
+        Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id);
+        if(tweet == null){
+            throw new NotFoundException("No Such Active Tweet");
+        }
+        if (credentials == null ||
+            credentials.getUsername() == null ||
+            credentials.getPassword() == null) {
+            throw new BadRequestException("Missing Credentials");
+        }
+        User author = tweet.getAuthor();
+        if (!author.getCredentials().getUsername().equals(credentials.getUsername()) ||!author.getCredentials().getPassword().equals(credentials.getPassword())) {
+            throw new NotAuthorizedException("Invalid Credentials");
+        }
+
+        TweetResponseDto response = tweetMapper.entityToDto(tweet);
+        tweet.setDeleted(true);
+        tweetRepository.saveAndFlush(tweet);
+
+        return response;
     }
 
     @Override
@@ -69,7 +88,7 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<HashtagDto> getTweetTags(Long id){
-        Tweet tweet = tweetRepository.findByIdDeletedFalse(id);
+        Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id);
         if(tweet == null){
             throw new NotFoundException("No Such Active Tweet");
         }
@@ -79,7 +98,7 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<UserResponseDto> getTweetLikes(Long id){
-        Tweet tweet = tweetRepository.findByIdDeletedFalse(id);
+        Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id);
         if(tweet == null){
             throw new NotFoundException("No Such Active Tweet");
         }
@@ -103,7 +122,7 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<UserResponseDto> getTweetMentions(Long id){
-        Tweet tweet = tweetRepository.findByIdDeletedFalse(id);
+        Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id);
         if(tweet == null){
             throw new NotFoundException("No Such Active Tweet");
         }
