@@ -107,6 +107,55 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public UserResponseDto patchUser(String username, UserRequestDto userReqDto) {
+        /*
+        Does: Updates the profile (body: UserRequestDto).
+        Only the profile fields sent are changed: an empty profile changes nothing
+        Returns: the updated UserResponseDto
+        Error when: no such active user; credentials missing or don't match; profile missing
+         */
+
+        // try to find user
+        Optional<User> potentialUser = userRepository.findByCredentialsUsername(username);
+
+        if (potentialUser.isPresent()) {
+            User user = potentialUser.get();
+
+            // determine if active, profiles and credentials exist, and match username in call
+            if (!user.isDeleted()
+                    // pretty sure the readme wants different error codes, possible refactor
+                    && userReqDto.getCredentials() != null
+                    && userReqDto.getProfile() != null
+                    && user.getCredentials().getUsername().equals(userReqDto.getCredentials().getUsername())
+                    && user.getCredentials().getPassword().equals(userReqDto.getCredentials().getPassword())
+            ) {
+                // update only the fields that are changed
+                // I don't think email can be "", correct me if wrong
+                if (userReqDto.getProfile().getEmail() != null && !userReqDto.getProfile().getEmail().isBlank()) {
+                    user.getProfile().setEmail(userReqDto.getProfile().getEmail());
+                }
+                if (userReqDto.getProfile().getFirstName() != null) {
+                    user.getProfile().setFirstName(userReqDto.getProfile().getFirstName());
+                }
+                if (userReqDto.getProfile().getLastName() != null) {
+                    user.getProfile().setLastName(userReqDto.getProfile().getLastName());
+                }
+                if (userReqDto.getProfile().getPhone() != null) {
+                    user.getProfile().setPhone(userReqDto.getProfile().getPhone());
+                }
+
+                return userMapper.entityToDto(userRepository.saveAndFlush(user));
+            } else {
+                throw new NotAuthorizedException("Username supplied doesn't match credentials");
+            }
+
+        } else {
+            throw new NotFoundException("Username supplied does not exist");
+        }
+
+    }
+
+    @Override
     public List<UserResponseDto> getAllUsers() {
         return userMapper.entitiesToDtos(userRepository.findAllByDeletedFalse());
     }
