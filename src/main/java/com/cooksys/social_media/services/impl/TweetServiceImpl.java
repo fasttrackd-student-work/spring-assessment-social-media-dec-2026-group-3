@@ -34,7 +34,6 @@ public class TweetServiceImpl implements TweetService {
     private final UserRepository userRepository;
     private final HashtagRepository hashtagRepository;
     private final UserMapper userMapper;
-    private final TweetMapper tweetMapper;
     private final HashtagMapper hashtagMapper;
     private final TweetMapper tweetMapper;
 
