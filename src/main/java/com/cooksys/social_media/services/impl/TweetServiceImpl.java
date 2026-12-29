@@ -16,15 +16,20 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
+import com.cooksys.social_media.repositories.TweetRepository;
+import com.cooksys.social_media.mappers.TweetMapper;
+
 
 @Service
 @RequiredArgsConstructor
 public class TweetServiceImpl implements TweetService {
 
+    final private TweetRepository tweetRepository;
+    final private TweetMapper tweetMapper;
 
     @Override
     public List<TweetResponseDto> getTweets(){
-        return null;
+        return tweetMapper.entitiesToDtos(tweetRepository.findAllByDeletedFalseOrderByPostedDesc());
     }
 
     @Override
