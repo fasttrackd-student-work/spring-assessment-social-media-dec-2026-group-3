@@ -29,8 +29,7 @@ public class UserController {
 
     @PostMapping
     public UserResponseDto postUser(@RequestBody UserRequestDto userReqDto) {
-        // TODO:
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        return userService.postUser(userReqDto);
     }
 
     @GetMapping("/@{username}")
