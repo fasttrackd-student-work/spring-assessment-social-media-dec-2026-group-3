@@ -39,8 +39,7 @@ public class UserController {
 
     @PatchMapping("/@{username}")
     public UserResponseDto patchUser(@PathVariable String username, @RequestBody UserRequestDto userReqDto) {
-        // TODO:
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        return userService.patchUser(username, userReqDto);
     }
 
     @DeleteMapping("/@{username}")

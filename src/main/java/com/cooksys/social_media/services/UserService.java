@@ -11,6 +11,8 @@ public interface UserService {
 
     public UserResponseDto deleteUser(String username, CredentialsDto credDto);
 
+    public UserResponseDto patchUser(String username, UserRequestDto userReqDto);
+
     public List<UserResponseDto> getAllUsers();
 
     public UserResponseDto getUserByUsername(String username);
