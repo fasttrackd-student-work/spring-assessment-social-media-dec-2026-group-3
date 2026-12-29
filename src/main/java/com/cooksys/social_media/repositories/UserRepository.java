@@ -1,6 +1,9 @@
 package com.cooksys.social_media.repositories;
 
 import com.cooksys.social_media.entities.User;
+
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -10,5 +13,7 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByCredentialsUsername(String username);
+    public List<User> findAllByDeletedFalse();
+    public User findByCredentialsUsernameAndDeletedFalse(String username);
 }
 
