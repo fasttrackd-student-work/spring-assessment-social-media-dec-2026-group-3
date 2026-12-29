@@ -5,6 +5,7 @@ import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
 
 import java.util.List;
+import com.cooksys.social_media.dtos.CredentialsDto;
 
 public interface UserService {
     public UserResponseDto postUser(UserRequestDto userReqDto);
@@ -20,4 +21,5 @@ public interface UserService {
     public List<UserResponseDto> getAllUsers();
 
     public UserResponseDto getUserByUsername(String username);
+    public boolean validateCredentials(CredentialsDto credentials);
 }

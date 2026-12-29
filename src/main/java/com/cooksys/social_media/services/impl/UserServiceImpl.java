@@ -3,10 +3,9 @@ package com.cooksys.social_media.services.impl;
 import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
+import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.entities.User;
-import com.cooksys.social_media.exceptions.BadRequestException;
-import com.cooksys.social_media.exceptions.NotAuthorizedException;
-import com.cooksys.social_media.exceptions.NotFoundException;
+import com.cooksys.social_media.exceptions.*;
 import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
@@ -241,5 +240,26 @@ public class UserServiceImpl implements UserService {
             throw new NotFoundException("User not found");
         }
         return userMapper.entityToDto(user);
+    }
+
+    @Override
+    public boolean validateCredentials(CredentialsDto credentials){
+
+        if(credentials == null || credentials.getUsername() == null || credentials.getPassword() == null){
+            throw new NotAuthorizedException("Null Credential");
+        }
+
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(credentials.getUsername());
+
+        if (user == null) {
+            throw new NotAuthorizedException("Username Not Found");
+
+        }
+
+        if (!user.getCredentials().getPassword().equals(credentials.getPassword())) {
+            throw new NotAuthorizedException("Wrong Password");
+        }
+
+        return true;
     }
 }
