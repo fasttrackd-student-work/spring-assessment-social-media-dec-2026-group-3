@@ -1,29 +1,35 @@
 package com.cooksys.social_media.services.impl;
 
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.springframework.stereotype.Service;
 
-import com.cooksys.social_media.dtos.CredentialsDto;
-import com.cooksys.social_media.dtos.TweetResponseDto;
-import com.cooksys.social_media.dtos.TweetRequestDto;
-import com.cooksys.social_media.dtos.HashtagDto;
-import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.dtos.ContextDto;
-import com.cooksys.social_media.entities.*;
-import com.cooksys.social_media.exceptions.*;
-
-
+import com.cooksys.social_media.dtos.CredentialsDto;
+import com.cooksys.social_media.dtos.HashtagDto;
+import com.cooksys.social_media.dtos.TweetRequestDto;
+import com.cooksys.social_media.dtos.TweetResponseDto;
+import com.cooksys.social_media.dtos.UserResponseDto;
+import com.cooksys.social_media.entities.Hashtag;
+import com.cooksys.social_media.entities.Tweet;
+import com.cooksys.social_media.entities.User;
+import com.cooksys.social_media.exceptions.BadRequestException;
+import com.cooksys.social_media.exceptions.NotAuthorizedException;
+import com.cooksys.social_media.exceptions.NotFoundException;
+import com.cooksys.social_media.mappers.HashtagMapper;
+import com.cooksys.social_media.mappers.TweetMapper;
+import com.cooksys.social_media.mappers.UserMapper;
+import com.cooksys.social_media.repositories.HashtagRepository;
+import com.cooksys.social_media.repositories.TweetRepository;
+import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.TweetService;
 
 import lombok.RequiredArgsConstructor;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.sql.Timestamp;
-
-import com.cooksys.social_media.repositories.*;
-import com.cooksys.social_media.mappers.*;
 
 
 @Service
@@ -120,7 +126,11 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public TweetResponseDto getTweetById(Long id){
-        return null;
+        Optional<Tweet> result = tweetRepository.findById(id);
+        if (result.isEmpty() || result.get().isDeleted()) {
+            throw new NotFoundException("Tweet not found");
+        }
+        return tweetMapper.entityToDto(result.get());
     }
 
     @Override
