@@ -84,5 +84,10 @@ public class UserController {
     public List<UserResponseDto> getFollowing(@PathVariable String username) {
         return userService.getFollowing(username);
     }
+
+    @GetMapping("/@{username}/mentions")
+    public List<TweetResponseDto> getUsernameMentions(@PathVariable String username) {
+        return userService.getUsernameMentions(username);
+    }
 }
 

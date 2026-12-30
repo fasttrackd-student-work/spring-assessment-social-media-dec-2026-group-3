@@ -16,5 +16,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     public User findByCredentialsUsernameAndDeletedFalse(String username);
     public List<User> findByLikedTweetsIdAndDeletedFalse(Long tweetId);
+
 }
 

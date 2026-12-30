@@ -1,9 +1,6 @@
 package com.cooksys.social_media.services.impl;
 
-import com.cooksys.social_media.dtos.CredentialsDto;
-import com.cooksys.social_media.dtos.UserRequestDto;
-import com.cooksys.social_media.dtos.UserResponseDto;
-import com.cooksys.social_media.dtos.CredentialsDto;
+import com.cooksys.social_media.dtos.*;
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.exceptions.*;
 import com.cooksys.social_media.mappers.UserMapper;
@@ -303,5 +300,16 @@ public class UserServiceImpl implements UserService {
         }
 
         return true;
+    }
+
+    @Override
+    public List<TweetResponseDto> getUsernameMentions(String username) {
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
+
+        if (user == null) {
+            throw new NotFoundException("Could not find any mentions for this username");
+        }
+
+        List<TweetRequestDto> mentionedTweets = tweet
     }
 }
