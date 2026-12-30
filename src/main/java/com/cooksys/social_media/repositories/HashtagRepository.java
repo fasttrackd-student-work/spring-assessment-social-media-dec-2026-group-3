@@ -7,4 +7,5 @@ import com.cooksys.social_media.entities.Hashtag;
 @Repository
 public interface HashtagRepository extends JpaRepository<Hashtag, Long> {
     public boolean existsByLabelIgnoreCase(String label);
+    public Hashtag findByLabelIgnoreCase(String label);
 }
