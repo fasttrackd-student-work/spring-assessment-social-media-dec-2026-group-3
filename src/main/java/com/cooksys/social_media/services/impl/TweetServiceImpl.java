@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -229,7 +230,51 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public ContextDto getTweetContext(Long id) {
-        return null;
+        // Context: target is the tweet itself. before is the chain of tweets it replies to,
+        // oldest first. after is every reply below it, including replies to replies, flattened
+        // into one list, oldest first. Deleted tweets are left out, but replies below a deleted tweet still count.
+
+        // need to get a tweet from the id
+        Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id);
+        // need collection of tweets it replies to
+
+        // need collection of tweets that reply to it
+
+        if (tweet == null) {
+            throw new NotFoundException("Could not find tweet.");
+        }
+
+        /*
+            what fields I need
+            private TweetResponseDto target;
+            private List<TweetResponseDto> before; <- chain of tweets it replies to
+            private List<TweetResponseDto> after; <- chain of tweets that reply to it
+         */
+
+        List<Tweet> before = new ArrayList<>();
+        Tweet current = tweet;
+
+        // traverse upwards through replies until none left
+        while(current.getInReplyTo() != null) {
+            current = current.getInReplyTo();
+            // cant add deleted tweets
+            if (!current.isDeleted()){
+                before.add(current);
+            }
+        }
+
+        Collections.reverse(before);
+
+        List<Tweet> after = tweetRepository.findAllByInReplyToAndDeletedFalseOrderByPostedDesc(tweet);
+
+        // need to produce a contextDto to return
+        ContextDto context = new ContextDto();
+
+        context.setTarget(tweetMapper.entityToDto(tweet));
+        context.setAfter(tweetMapper.entitiesToDtos(after));
+        context.setBefore(tweetMapper.entitiesToDtos(before));
+
+        return context;
     }
 
     @Override
