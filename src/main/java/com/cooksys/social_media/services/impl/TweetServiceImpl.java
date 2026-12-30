@@ -190,8 +190,29 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
-    public TweetResponseDto repostTweet(Long id, CredentialsDto credentials){
-        return null;
+    public TweetResponseDto repostTweet(Long id, CredentialsDto credentials) {
+        Tweet originalTweet = tweetRepository.findByIdAndDeletedFalse(id);
+        if (originalTweet == null) {
+            throw new NotFoundException("No Such Active Tweet");
+        }
+        
+        if (credentials == null || credentials.getUsername() == null || credentials.getPassword() == null) {
+            throw new BadRequestException("Missing Credentials");
+        }
+
+        User author = userRepository.findByCredentialsUsernameAndDeletedFalse(credentials.getUsername());
+
+        if (author == null || !author.getCredentials().getPassword().equals(credentials.getPassword())) {
+            throw new NotAuthorizedException("Invalid Credentials");
+        }
+
+        Tweet repost = new Tweet();
+        repost.setAuthor(author);
+        repost.setRepostOf(originalTweet);
+
+        repost = tweetRepository.saveAndFlush(repost);
+
+        return tweetMapper.entityToDto(repost);
     }
 
     @Override
