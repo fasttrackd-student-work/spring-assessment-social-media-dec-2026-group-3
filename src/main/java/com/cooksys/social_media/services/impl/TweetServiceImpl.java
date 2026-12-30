@@ -8,7 +8,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
-
 import com.cooksys.social_media.dtos.ContextDto;
 import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.HashtagDto;
@@ -31,7 +30,6 @@ import com.cooksys.social_media.services.TweetService;
 
 import lombok.RequiredArgsConstructor;
 
-
 @Service
 @RequiredArgsConstructor
 public class TweetServiceImpl implements TweetService {
@@ -43,15 +41,19 @@ public class TweetServiceImpl implements TweetService {
     private final HashtagMapper hashtagMapper;
     private final TweetMapper tweetMapper;
 
-
     @Override
     public List<TweetResponseDto> getTweets(){
         return tweetMapper.entitiesToDtos(tweetRepository.findAllByDeletedFalseOrderByPostedDesc());
     }
 
     @Override
-    public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto){
-        if (tweetRequestDto == null || tweetRequestDto.getContent() == null || tweetRequestDto.getContent().isBlank()) {
+    public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto) {
+        return createTweet(tweetRequestDto, null);
+    }
+
+    private TweetResponseDto createTweet(TweetRequestDto tweetRequestDto, Tweet inReplyTo) {
+
+        if (tweetRequestDto == null ||tweetRequestDto.getContent() == null ||tweetRequestDto.getContent().isBlank()) {
             throw new BadRequestException("Missing Content");
         }
 
@@ -71,6 +73,7 @@ public class TweetServiceImpl implements TweetService {
         Tweet tweet = new Tweet();
         tweet.setAuthor(author);
         tweet.setContent(tweetRequestDto.getContent());
+        tweet.setInReplyTo(inReplyTo);
         List<User> mentionedUsers = new ArrayList<>();
 
         Pattern mentionPattern = Pattern.compile("@([A-Za-z0-9_]+)");
@@ -158,17 +161,58 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public void likeTweet(Long id, CredentialsDto credentials){
-        return;
+        Optional<Tweet> result = tweetRepository.findById(id);
+        if(result.isEmpty() || result.get().isDeleted()){
+            throw new NotFoundException("Tweet not found");
+        }
+        if (credentials == null) {
+            throw new NotAuthorizedException("Missing credentials");
+        }
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(credentials.getUsername());
+        if (user == null || !user.getCredentials().getPassword().equals(credentials.getPassword())) {
+            throw new NotAuthorizedException("Invalid credentials");
+        }
+        if (!user.getLikedTweets().contains(result.get())) {
+            user.getLikedTweets().add(result.get());
+            userRepository.saveAndFlush(user);
+        }
     }
 
     @Override
-    public TweetResponseDto replyTweet(Long id, TweetRequestDto tweetRequestDto){
-        return null;
+    public TweetResponseDto replyTweet(Long id, TweetRequestDto tweetRequestDto) {
+        Tweet originalTweet = tweetRepository.findByIdAndDeletedFalse(id);
+
+        if (originalTweet == null) {
+            throw new NotFoundException("No Such Active Tweet");
+        }
+
+        return createTweet(tweetRequestDto, originalTweet);
     }
 
     @Override
-    public TweetResponseDto repostTweet(Long id, CredentialsDto credentials){
-        return null;
+    public TweetResponseDto repostTweet(Long id, CredentialsDto credentials) {
+        Tweet originalTweet = tweetRepository.findByIdAndDeletedFalse(id);
+        if (originalTweet == null) {
+            throw new NotFoundException("No Such Active Tweet");
+        }
+        
+        if (credentials == null || credentials.getUsername() == null || credentials.getPassword() == null) {
+            throw new BadRequestException("Missing Credentials");
+        }
+
+        User author = userRepository.findByCredentialsUsernameAndDeletedFalse(credentials.getUsername());
+
+        if (author == null || !author.getCredentials().getPassword().equals(credentials.getPassword())) {
+            throw new NotAuthorizedException("Invalid Credentials");
+        }
+
+        Tweet repost = new Tweet();
+        repost.setAuthor(author);
+        repost.setRepostOf(originalTweet);
+
+        repost = tweetRepository.saveAndFlush(repost);
+
+        return tweetMapper.entityToDto(repost);
     }
 
     @Override

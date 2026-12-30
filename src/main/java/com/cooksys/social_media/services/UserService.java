@@ -26,4 +26,6 @@ public interface UserService {
     public List<TweetResponseDto> getUsernameMentions(String username);
 
     public boolean validateCredentials(CredentialsDto credentials);
+
+    public List<TweetResponseDto> getFeed(String username);
 }
