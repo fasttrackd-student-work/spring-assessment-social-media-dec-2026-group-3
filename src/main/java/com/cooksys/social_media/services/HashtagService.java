@@ -8,6 +8,7 @@ import java.util.List;
 
 public interface HashtagService {
     List<HashtagDto> getAllHashtag();
+
     List<TweetResponseDto> getTweetsByLabel(String label);
 
 }
