@@ -1,8 +1,7 @@
 package com.cooksys.social_media.services.impl;
 
-import com.cooksys.social_media.dtos.CredentialsDto;
-import com.cooksys.social_media.dtos.UserRequestDto;
-import com.cooksys.social_media.dtos.UserResponseDto;
+import com.cooksys.social_media.dtos.*;
+import com.cooksys.social_media.entities.Tweet;
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.exceptions.*;
 import com.cooksys.social_media.mappers.UserMapper;
@@ -13,14 +12,11 @@ import com.cooksys.social_media.services.UserService;
 import com.cooksys.social_media.services.ValidateService;
 
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
-import com.cooksys.social_media.dtos.TweetResponseDto;
 
 @Service
 @RequiredArgsConstructor
@@ -310,6 +306,18 @@ public class UserServiceImpl implements UserService {
         }
 
         return true;
+    }
+
+    @Override
+    public List<TweetResponseDto> getUsernameMentions(String username) {
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
+
+        if (user == null) {
+            throw new NotFoundException("Could not find any mentions for this username");
+        }
+
+        List<Tweet> mentionedTweets = tweetRepository.findByUserMentionsAndDeletedFalseOrderByPostedDesc(user);
+        return tweetMapper.entitiesToDtos(mentionedTweets);
     }
 
 
