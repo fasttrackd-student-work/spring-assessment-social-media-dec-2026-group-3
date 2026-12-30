@@ -1,13 +1,8 @@
 package com.cooksys.social_media.services;
 
-import java.util.List;
+import com.cooksys.social_media.dtos.*;
 
-import com.cooksys.social_media.dtos.TweetResponseDto;
-import com.cooksys.social_media.dtos.TweetRequestDto;
-import com.cooksys.social_media.dtos.CredentialsDto;
-import com.cooksys.social_media.dtos.HashtagDto;
-import com.cooksys.social_media.dtos.ContextDto;
-import com.cooksys.social_media.dtos.UserResponseDto;
+import java.util.List;
 
 
 public interface TweetService {

@@ -28,4 +28,6 @@ public interface UserService {
     public boolean validateCredentials(CredentialsDto credentials);
 
     public List<TweetResponseDto> getFeed(String username);
+
+    public List<TweetResponseDto> getTweets(String username);
 }

@@ -5,12 +5,8 @@ import com.cooksys.social_media.dtos.TweetResponseDto;
 import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.services.UserService;
-
 import lombok.RequiredArgsConstructor;
-
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -64,8 +60,7 @@ public class UserController {
 
     @GetMapping("/@{username}/tweets")
     public List<TweetResponseDto> getTweets(@PathVariable String username) {
-        // TODO:
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        return userService.getTweets(username);
     }
 
     @GetMapping("/@{username}/mentions")

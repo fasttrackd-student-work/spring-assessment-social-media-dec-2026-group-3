@@ -1,19 +1,6 @@
 package com.cooksys.social_media.services.impl;
 
-import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import org.springframework.stereotype.Service;
-import com.cooksys.social_media.dtos.ContextDto;
-import com.cooksys.social_media.dtos.CredentialsDto;
-import com.cooksys.social_media.dtos.HashtagDto;
-import com.cooksys.social_media.dtos.TweetRequestDto;
-import com.cooksys.social_media.dtos.TweetResponseDto;
-import com.cooksys.social_media.dtos.UserResponseDto;
+import com.cooksys.social_media.dtos.*;
 import com.cooksys.social_media.entities.Hashtag;
 import com.cooksys.social_media.entities.Tweet;
 import com.cooksys.social_media.entities.User;
@@ -27,8 +14,15 @@ import com.cooksys.social_media.repositories.HashtagRepository;
 import com.cooksys.social_media.repositories.TweetRepository;
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.TweetService;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
@@ -42,7 +36,7 @@ public class TweetServiceImpl implements TweetService {
     private final TweetMapper tweetMapper;
 
     @Override
-    public List<TweetResponseDto> getTweets(){
+    public List<TweetResponseDto> getTweets() {
         return tweetMapper.entitiesToDtos(tweetRepository.findAllByDeletedFalseOrderByPostedDesc());
     }
 
@@ -53,21 +47,21 @@ public class TweetServiceImpl implements TweetService {
 
     private TweetResponseDto createTweet(TweetRequestDto tweetRequestDto, Tweet inReplyTo) {
 
-        if (tweetRequestDto == null ||tweetRequestDto.getContent() == null ||tweetRequestDto.getContent().isBlank()) {
+        if (tweetRequestDto == null || tweetRequestDto.getContent() == null || tweetRequestDto.getContent().isBlank()) {
             throw new BadRequestException("Missing Content");
         }
 
         CredentialsDto credentials = tweetRequestDto.getCredentials();
         if (credentials == null ||
-            credentials.getUsername() == null ||
-            credentials.getPassword() == null) {
+                credentials.getUsername() == null ||
+                credentials.getPassword() == null) {
             throw new NotAuthorizedException("Missing Credentials");
         }
 
         User author = userRepository.findByCredentialsUsernameAndDeletedFalse(credentials.getUsername());
 
-        if (author == null ||!author.getCredentials().getPassword().equals(credentials.getPassword())) {
-          throw new NotAuthorizedException("Invalid Credentials");
+        if (author == null || !author.getCredentials().getPassword().equals(credentials.getPassword())) {
+            throw new NotAuthorizedException("Invalid Credentials");
         }
 
         Tweet tweet = new Tweet();
@@ -109,8 +103,7 @@ public class TweetServiceImpl implements TweetService {
                 hashtag.setLastUsed(now);
 
                 hashtag = hashtagRepository.saveAndFlush(hashtag);
-            } 
-            else {
+            } else {
                 hashtag.setLastUsed(now);
                 hashtagRepository.saveAndFlush(hashtag);
             }
@@ -128,7 +121,7 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
-    public TweetResponseDto getTweetById(Long id){
+    public TweetResponseDto getTweetById(Long id) {
         Optional<Tweet> result = tweetRepository.findById(id);
         if (result.isEmpty() || result.get().isDeleted()) {
             throw new NotFoundException("Tweet not found");
@@ -137,18 +130,18 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
-    public TweetResponseDto deleteTweetById(Long id, CredentialsDto credentials){
+    public TweetResponseDto deleteTweetById(Long id, CredentialsDto credentials) {
         Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id);
-        if(tweet == null){
+        if (tweet == null) {
             throw new NotFoundException("No Such Active Tweet");
         }
         if (credentials == null ||
-            credentials.getUsername() == null ||
-            credentials.getPassword() == null) {
+                credentials.getUsername() == null ||
+                credentials.getPassword() == null) {
             throw new BadRequestException("Missing Credentials");
         }
         User author = tweet.getAuthor();
-        if (!author.getCredentials().getUsername().equals(credentials.getUsername()) ||!author.getCredentials().getPassword().equals(credentials.getPassword())) {
+        if (!author.getCredentials().getUsername().equals(credentials.getUsername()) || !author.getCredentials().getPassword().equals(credentials.getPassword())) {
             throw new NotAuthorizedException("Invalid Credentials");
         }
 
@@ -160,9 +153,9 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
-    public void likeTweet(Long id, CredentialsDto credentials){
+    public void likeTweet(Long id, CredentialsDto credentials) {
         Optional<Tweet> result = tweetRepository.findById(id);
-        if(result.isEmpty() || result.get().isDeleted()){
+        if (result.isEmpty() || result.get().isDeleted()) {
             throw new NotFoundException("Tweet not found");
         }
         if (credentials == null) {
@@ -195,7 +188,7 @@ public class TweetServiceImpl implements TweetService {
         if (originalTweet == null) {
             throw new NotFoundException("No Such Active Tweet");
         }
-        
+
         if (credentials == null || credentials.getUsername() == null || credentials.getPassword() == null) {
             throw new BadRequestException("Missing Credentials");
         }
@@ -216,9 +209,9 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
-    public List<HashtagDto> getTweetTags(Long id){
+    public List<HashtagDto> getTweetTags(Long id) {
         Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id);
-        if(tweet == null){
+        if (tweet == null) {
             throw new NotFoundException("No Such Active Tweet");
         }
 
@@ -226,21 +219,21 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
-    public List<UserResponseDto> getTweetLikes(Long id){
+    public List<UserResponseDto> getTweetLikes(Long id) {
         Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id);
-        if(tweet == null){
+        if (tweet == null) {
             throw new NotFoundException("No Such Active Tweet");
         }
         return userMapper.entitiesToDtos(userRepository.findByLikedTweetsIdAndDeletedFalse(id));
     }
 
     @Override
-    public ContextDto getTweetContext(Long id){
+    public ContextDto getTweetContext(Long id) {
         return null;
     }
 
     @Override
-    public List<TweetResponseDto> getTweetReplies(Long id){
+    public List<TweetResponseDto> getTweetReplies(Long id) {
         Optional<Tweet> result = tweetRepository.findById(id);
         if (result.isEmpty() || result.get().isDeleted()) {
             throw new NotFoundException("Tweet with id " + id + " not found");
@@ -249,7 +242,7 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
-    public List<TweetResponseDto> getTweetReposts(Long id){
+    public List<TweetResponseDto> getTweetReposts(Long id) {
         Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id);
 
         if (tweet == null) {
@@ -262,9 +255,9 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
-    public List<UserResponseDto> getTweetMentions(Long id){
+    public List<UserResponseDto> getTweetMentions(Long id) {
         Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id);
-        if(tweet == null){
+        if (tweet == null) {
             throw new NotFoundException("No Such Active Tweet");
         }
         return userMapper.entitiesToDtos(tweet.getUserMentions());

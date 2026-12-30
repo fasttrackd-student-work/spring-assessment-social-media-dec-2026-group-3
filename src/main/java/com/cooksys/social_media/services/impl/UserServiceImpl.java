@@ -1,16 +1,20 @@
 package com.cooksys.social_media.services.impl;
 
-import com.cooksys.social_media.dtos.*;
+import com.cooksys.social_media.dtos.CredentialsDto;
+import com.cooksys.social_media.dtos.TweetResponseDto;
+import com.cooksys.social_media.dtos.UserRequestDto;
+import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.entities.Tweet;
 import com.cooksys.social_media.entities.User;
-import com.cooksys.social_media.exceptions.*;
-import com.cooksys.social_media.mappers.UserMapper;
+import com.cooksys.social_media.exceptions.BadRequestException;
+import com.cooksys.social_media.exceptions.NotAuthorizedException;
+import com.cooksys.social_media.exceptions.NotFoundException;
 import com.cooksys.social_media.mappers.TweetMapper;
-import com.cooksys.social_media.repositories.UserRepository;
+import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.repositories.TweetRepository;
+import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
 import com.cooksys.social_media.services.ValidateService;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -288,9 +292,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public boolean validateCredentials(CredentialsDto credentials){
+    public boolean validateCredentials(CredentialsDto credentials) {
 
-        if(credentials == null || credentials.getUsername() == null || credentials.getPassword() == null){
+        if (credentials == null || credentials.getUsername() == null || credentials.getPassword() == null) {
             throw new NotAuthorizedException("Null Credential");
         }
 
@@ -320,9 +324,21 @@ public class UserServiceImpl implements UserService {
         return tweetMapper.entitiesToDtos(mentionedTweets);
     }
 
+    @Override
+    public List<TweetResponseDto> getTweets(String username) {
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
+        if (user == null) {
+            throw new NotFoundException("Could not find any mentions for this username");
+        }
+
+        List<Tweet> userTweets = tweetRepository.findByAuthorAndDeletedFalseOrderByPostedDesc(user);
+        return tweetMapper.entitiesToDtos(userTweets);
+
+    }
+
 
     @Override
-    public List<TweetResponseDto> getFeed(String username){
+    public List<TweetResponseDto> getFeed(String username) {
         User user = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
         if (user == null) {
             throw new NotFoundException("User not found");
