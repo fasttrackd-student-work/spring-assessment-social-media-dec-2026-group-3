@@ -6,7 +6,9 @@ import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.dtos.CredentialsDto;
 
 import java.util.List;
+
 import com.cooksys.social_media.dtos.CredentialsDto;
+import com.cooksys.social_media.dtos.TweetResponseDto;
 
 public interface UserService {
     public UserResponseDto postUser(UserRequestDto userReqDto);
@@ -27,4 +29,6 @@ public interface UserService {
 
     public UserResponseDto getUserByUsername(String username);
     public boolean validateCredentials(CredentialsDto credentials);
+
+    public List<TweetResponseDto> getFeed(String username);
 }

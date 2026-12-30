@@ -59,8 +59,7 @@ public class UserController {
 
     @GetMapping("/@{username}/feed")
     public List<TweetResponseDto> getFeed(@PathVariable String username) {
-        // TODO:
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        return userService.getFeed(username);
     }
 
     @GetMapping("/@{username}/tweets")
