@@ -197,7 +197,11 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<TweetResponseDto> getTweetReplies(Long id){
-        return null;
+        Optional<Tweet> result = tweetRepository.findById(id);
+        if (result.isEmpty() || result.get().isDeleted()) {
+            throw new NotFoundException("Tweet with id " + id + " not found");
+        }
+        return tweetMapper.entitiesToDtos(tweetRepository.findAllByInReplyToAndDeletedFalseOrderByPostedDesc(result.get()));
     }
 
     @Override
