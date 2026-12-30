@@ -77,14 +77,12 @@ public class UserController {
 
     @GetMapping("/@{username}/followers")
     public List<UserResponseDto> getFollowers(@PathVariable String username) {
-        // TODO:
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        return userService.getFollowers(username);
     }
 
     @GetMapping("/@{username}/following")
     public List<UserResponseDto> getFollowing(@PathVariable String username) {
-        // TODO:
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        return userService.getFollowing(username);
     }
 }
 

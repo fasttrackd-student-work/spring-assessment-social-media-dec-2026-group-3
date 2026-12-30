@@ -13,6 +13,7 @@ import com.cooksys.social_media.services.ValidateService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -226,6 +227,47 @@ public class UserServiceImpl implements UserService {
             throw new NotFoundException("User that you requested to follow does not exist or has been deleted.");
         }
 
+    }
+
+    public List<UserResponseDto> getFollowers(String username) {
+
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
+
+        // check to see if something got returned
+        if (user == null) {
+            throw new NotFoundException("Supplied user could not be found");
+        }
+        List<UserResponseDto> followers = new ArrayList<>();
+
+        // iterate through followers and remove the ones that are flagged as deleted
+        for (User follower : user.getFollowers()) {
+            if (!follower.isDeleted()) {
+                followers.add(userMapper.entityToDto(follower));
+            }
+        }
+
+        return followers;
+
+    }
+
+    public List<UserResponseDto> getFollowing(String username) {
+
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
+
+        // check to see if something got returned
+        if (user == null) {
+            throw new NotFoundException("Supplied user could not be found");
+        }
+        List<UserResponseDto> following = new ArrayList<>();
+
+        // iterate through followers and remove the ones that are flagged as deleted
+        for (User followed : user.getFollowing()) {
+            if (!followed.isDeleted()) {
+                following.add(userMapper.entityToDto(followed));
+            }
+        }
+
+        return following;
     }
 
     @Override
