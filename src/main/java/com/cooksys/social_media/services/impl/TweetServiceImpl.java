@@ -16,7 +16,11 @@ import com.cooksys.social_media.services.TweetService;
 
 import lombok.RequiredArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.sql.Timestamp;
 
 import com.cooksys.social_media.repositories.*;
 import com.cooksys.social_media.mappers.*;
@@ -28,8 +32,8 @@ public class TweetServiceImpl implements TweetService {
 
     private final TweetRepository tweetRepository;
     private final UserRepository userRepository;
+    private final HashtagRepository hashtagRepository;
     private final UserMapper userMapper;
-    private final TweetMapper tweetMapper;
     private final HashtagMapper hashtagMapper;
     private final TweetMapper tweetMapper;
 
@@ -41,7 +45,77 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto){
-        return null;
+        if (tweetRequestDto == null || tweetRequestDto.getContent() == null || tweetRequestDto.getContent().isBlank()) {
+            throw new BadRequestException("Missing Content");
+        }
+
+        CredentialsDto credentials = tweetRequestDto.getCredentials();
+        if (credentials == null ||
+            credentials.getUsername() == null ||
+            credentials.getPassword() == null) {
+            throw new NotAuthorizedException("Missing Credentials");
+        }
+
+        User author = userRepository.findByCredentialsUsernameAndDeletedFalse(credentials.getUsername());
+
+        if (author == null ||!author.getCredentials().getPassword().equals(credentials.getPassword())) {
+          throw new NotAuthorizedException("Invalid Credentials");
+        }
+
+        Tweet tweet = new Tweet();
+        tweet.setAuthor(author);
+        tweet.setContent(tweetRequestDto.getContent());
+        List<User> mentionedUsers = new ArrayList<>();
+
+        Pattern mentionPattern = Pattern.compile("@([A-Za-z0-9_]+)");
+        Matcher mentionMatcher = mentionPattern.matcher(tweetRequestDto.getContent());
+
+        while (mentionMatcher.find()) {
+            String username = mentionMatcher.group(1);
+
+            User mentionedUser = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
+            if (mentionedUser != null && !mentionedUsers.contains(mentionedUser)) {
+                mentionedUsers.add(mentionedUser);
+            }
+        }
+
+        tweet.setUserMentions(mentionedUsers);
+
+        List<Hashtag> hashtags = new ArrayList<>();
+
+        Pattern hashtagPattern = Pattern.compile("#([A-Za-z0-9_]+)");
+        Matcher hashtagMatcher = hashtagPattern.matcher(tweetRequestDto.getContent());
+
+        Timestamp now = new Timestamp(System.currentTimeMillis());
+
+        while (hashtagMatcher.find()) {
+            String label = hashtagMatcher.group(1);
+
+            Hashtag hashtag = hashtagRepository.findByLabelIgnoreCase(label);
+
+            if (hashtag == null) {
+                hashtag = new Hashtag();
+                hashtag.setLabel(label);
+                hashtag.setFirstUsed(now);
+                hashtag.setLastUsed(now);
+
+                hashtag = hashtagRepository.saveAndFlush(hashtag);
+            } 
+            else {
+                hashtag.setLastUsed(now);
+                hashtagRepository.saveAndFlush(hashtag);
+            }
+
+            if (!hashtags.contains(hashtag)) {
+                hashtags.add(hashtag);
+            }
+        }
+
+        tweet.setHashtags(hashtags);
+
+        tweet = tweetRepository.saveAndFlush(tweet);
+
+        return tweetMapper.entityToDto(tweet);
     }
 
     @Override
