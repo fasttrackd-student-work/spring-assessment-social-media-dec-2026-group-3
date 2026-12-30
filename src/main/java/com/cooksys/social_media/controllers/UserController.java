@@ -70,8 +70,7 @@ public class UserController {
 
     @GetMapping("/@{username}/mentions")
     public List<TweetResponseDto> getMentions(@PathVariable String username) {
-        // TODO:
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        return userService.getUsernameMentions(username);
     }
 
     @GetMapping("/@{username}/followers")
@@ -84,9 +83,5 @@ public class UserController {
         return userService.getFollowing(username);
     }
 
-    @GetMapping("/@{username}/mentions")
-    public List<TweetResponseDto> getUsernameMentions(@PathVariable String username) {
-        return userService.getUsernameMentions(username);
-    }
 }
 

@@ -1,6 +1,7 @@
 package com.cooksys.social_media.services.impl;
 
 import com.cooksys.social_media.dtos.*;
+import com.cooksys.social_media.entities.Tweet;
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.exceptions.*;
 import com.cooksys.social_media.mappers.UserMapper;
@@ -315,7 +316,8 @@ public class UserServiceImpl implements UserService {
             throw new NotFoundException("Could not find any mentions for this username");
         }
 
-        List<TweetRequestDto> mentionedTweets = tweet
+        List<Tweet> mentionedTweets = tweetRepository.findByUserMentionsAndDeletedFalseOrderByPostedDesc(user);
+        return tweetMapper.entitiesToDtos(mentionedTweets);
     }
 
 
