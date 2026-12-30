@@ -50,8 +50,13 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
-    public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto){
-        if (tweetRequestDto == null || tweetRequestDto.getContent() == null || tweetRequestDto.getContent().isBlank()) {
+    public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto) {
+        return createTweet(tweetRequestDto, null);
+    }
+
+    private TweetResponseDto createTweet(TweetRequestDto tweetRequestDto, Tweet inReplyTo) {
+
+        if (tweetRequestDto == null ||tweetRequestDto.getContent() == null ||tweetRequestDto.getContent().isBlank()) {
             throw new BadRequestException("Missing Content");
         }
 
@@ -71,6 +76,7 @@ public class TweetServiceImpl implements TweetService {
         Tweet tweet = new Tweet();
         tweet.setAuthor(author);
         tweet.setContent(tweetRequestDto.getContent());
+        tweet.setInReplyTo(inReplyTo);
         List<User> mentionedUsers = new ArrayList<>();
 
         Pattern mentionPattern = Pattern.compile("@([A-Za-z0-9_]+)");
@@ -162,8 +168,14 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
-    public TweetResponseDto replyTweet(Long id, TweetRequestDto tweetRequestDto){
-        return null;
+    public TweetResponseDto replyTweet(Long id, TweetRequestDto tweetRequestDto) {
+        Tweet originalTweet = tweetRepository.findByIdAndDeletedFalse(id);
+
+        if (originalTweet == null) {
+            throw new NotFoundException("No Such Active Tweet");
+        }
+
+        return createTweet(tweetRequestDto, originalTweet);
     }
 
     @Override
