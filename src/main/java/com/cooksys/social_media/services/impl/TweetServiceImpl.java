@@ -8,7 +8,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
-
 import com.cooksys.social_media.dtos.ContextDto;
 import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.HashtagDto;
@@ -31,7 +30,6 @@ import com.cooksys.social_media.services.TweetService;
 
 import lombok.RequiredArgsConstructor;
 
-
 @Service
 @RequiredArgsConstructor
 public class TweetServiceImpl implements TweetService {
@@ -42,7 +40,6 @@ public class TweetServiceImpl implements TweetService {
     private final UserMapper userMapper;
     private final HashtagMapper hashtagMapper;
     private final TweetMapper tweetMapper;
-
 
     @Override
     public List<TweetResponseDto> getTweets(){
@@ -158,7 +155,21 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public void likeTweet(Long id, CredentialsDto credentials){
-        return;
+        Optional<Tweet> result = tweetRepository.findById(id);
+        if(result.isEmpty() || result.get().isDeleted()){
+            throw new NotFoundException("Tweet not found");
+        }
+        if (credentials == null) {
+            throw new NotAuthorizedException("Missing credentials");
+        }
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(credentials.getUsername());
+        if (user == null || !user.getCredentials().getPassword().equals(credentials.getPassword())) {
+            throw new NotAuthorizedException("Invalid credentials");
+        }
+        if (!user.getLikedTweets().contains(result.get())) {
+            user.getLikedTweets().add(result.get());
+            userRepository.saveAndFlush(user);
+        }
     }
 
     @Override
