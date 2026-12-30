@@ -3,19 +3,24 @@ package com.cooksys.social_media.services.impl;
 import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
-import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.exceptions.*;
 import com.cooksys.social_media.mappers.UserMapper;
+import com.cooksys.social_media.mappers.TweetMapper;
 import com.cooksys.social_media.repositories.UserRepository;
+import com.cooksys.social_media.repositories.TweetRepository;
 import com.cooksys.social_media.services.UserService;
 import com.cooksys.social_media.services.ValidateService;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import com.cooksys.social_media.dtos.TweetResponseDto;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +28,8 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final ValidateService validateService;
+    private final TweetRepository tweetRepository;
+    private final TweetMapper tweetMapper;
 
     @Override
     public UserResponseDto postUser(UserRequestDto userReqDto) {
@@ -303,5 +310,27 @@ public class UserServiceImpl implements UserService {
         }
 
         return true;
+    }
+
+
+    @Override
+    public List<TweetResponseDto> getFeed(String username){
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
+        if (user == null) {
+            throw new NotFoundException("User not found");
+        }
+
+        List<User> authors = new ArrayList<>();
+
+        authors.add(user);
+
+        for (User followed : user.getFollowing()) {
+            if (!followed.isDeleted()) {
+                authors.add(followed);
+            }
+        }
+
+        return tweetMapper.entitiesToDtos(tweetRepository.findAllByAuthorInAndDeletedFalseOrderByPostedDesc(authors));
+
     }
 }
